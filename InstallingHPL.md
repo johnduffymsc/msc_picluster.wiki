@@ -1,6 +1,6 @@
 # Installing High Performance Linpack (HPL)
 
-These instructions are derived from the `INSTALL` and `README` files in the `hpl-2.3` top level source directory.
+These instructions are derived from the `INSTALL` and `README` files in the `hpl-2.3` top-level source directory.
 
 Download and install the latest version of HPL on `node1`:
 

@@ -1,6 +1,6 @@
 # Installing HPC Challenge (HPCC)
 
-These instructions are derived from the README.txt file in the top level directory of the HPCC source code.
+These instructions are derived from the `README.txt` file in the `hpcc-1.5.0` top-level source directory.
 
 It is assumed that HPL has previously been installed, and a HPL build file `Make.picluster` has already been created. This file is copied to the HPCC build directory.
 
