@@ -18,14 +18,14 @@ $ rm hpcc-1.5.0.tar
 $ cd hpcc-1.5.0
 ```
 
-Copy the HPL build script ```Make.picluster` to the HPCC `hpl` directory:
+Copy the HPL build script `Make.picluster` to the HPCC `hpl` directory:
 
 ```
 $ cd hpl
 $ cp ~/picluster/hpl/hpl-2.3/Make.picluster .
 ```
 
-Make the following changes to ```Make.picluster`. These differ from the HPL build instructions:
+Make the following changes to `Make.picluster`. These differ from the HPL build instructions:
 
 Change the `TOPdir` variable:
 
