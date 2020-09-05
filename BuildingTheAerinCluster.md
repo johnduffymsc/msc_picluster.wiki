@@ -1,7 +1,22 @@
+# Building The Aerin Cluster
 
-# Preliminary Tasks
+## Hardware Components
 
-## Update Raspberry Pi 4 EEPROMs
+The Aerin Cluster consists of the following hardware components:
+
+- 8 x Raspberry Pi 4 Model B compute nodes, \verb|node1| to \verb|node8|
+- 1 x Raspberry Pi 4 Model B build node, \verb|node9|
+- 9 x Official Raspberry Pi 4 power supplies
+- 9 x Class 10 A1 MicroSD cards
+- 9 x Heatsinks with integrated fans
+- 1 x Netgear FVS318G 8 Port Gigabit Router/Firewall
+- 1 x Netgear GS316 16 Port Gigabit Switch (with Jumbo Frame Support)
+- Cat 7 cabling
+
+
+## Preliminary Tasks
+
+### Update Raspberry Pi 4 EEPROMs
 
 The firmware for the Raspberry Pi 4 is stored in Electrically Erasable Programmable Read-Only Memory (EEPROM). Updates to the firmware, which include functionality enhancements and bug fixes, are published at regular intervals. These updates are *flashed* to the EEPROM.
 
@@ -27,7 +42,7 @@ $ sudo reboot
 Following the reboot the new firmware will be installed (now is a convenient time to obtain the node MAC address, see next section). On completion, the Raspberry Pi can be shutdown and rebooted with Ubuntu 20.04 LTS 64-bit. 
 
 
-## Obtain Raspberry Pi MAC Addresses
+### Obtain MAC Addresses
 
 The MAC address of each node is required to configure the cluster LAN IP address reservations. To determine the MAC address, type the following on each node:
 
@@ -44,7 +59,7 @@ link/ether dc:a6:32:60:7b:cd brd ff:ff:ff:ff:ff:ff
 The MAC address is the `dc:a6:32:60:7b:cd` part of the command output. Make a note of this for each node.
 
 
-## Generate User Key Pair
+### Generate Key Pair
 
 OpenMPI requires password-less access to each node. This is achieved with `ssh` using public-key encryption. The private and public keys for user `john` are generated on `macbook`. The public key is distributed to each node via `cloud-init` during Ubuntu installation. The private key is subsequently manually copied to `node1`.
 
@@ -57,7 +72,7 @@ $ ssh-genkey -t rsa -C john
 This creates two files, the private key `id_rsa`, and the public key `id_rsa.pub`. The contents of the public key file is copied to the `users` section of the `cloud-init` `user-data` file, in this case for user `john`. The private key is copied to `node1` during post-installation tasks.
 
 
-## Amend macbook /etc/hosts
+### Amend macbook /etc/hosts
 
 To enable access to a cluster node (from within the cluster LAN) without having to type the LAN IP address, add the following to `macbook` `/etc/hosts`:
 
@@ -86,7 +101,7 @@ the abbreviated:
 $ ssh node1
 ```
 
-## Router/Firewall Configuration
+### Router/Firewall Configuration
 
 The router/firewall configuration consists of the following actions:
 
@@ -101,37 +116,37 @@ Each of these actions is carried out using the router/firewall web-based setup, 
 
 The default (and unchanged) LAN IP address for the router/firewall is `192.168.0.254`. The default (and unchanged) username and password for the web-based setup is `admin` and `password`.
 
-### Router/Firewall WAN Setup
+#### Router/Firewall WAN Setup
 
 ![Router/Firewall WAN Setup](images/router-wan-setup.png)
 
 This is the outside-world facing side of the cluster router/firewall. The WAN IP address is set to a static IP address of `192.168.1.253`, with an IP subnet mask of `255.255.255.0`. In my home environment this is the internal home subnet of my ADSL router. The ADSL router is the internet Gateway with an IP address of `192.168.1.254`, and also acts as the Primary DNS Server. The Secondary DNS Server IP address of `8.8.8.8` is Google's public DNS Server. Once re-located to UCL, these IP addresses would be changed to match the UCL's internal network.
 
-### Router/Firewall LAN Setup
+#### Router/Firewall LAN Setup
 
 ![Router/Firewall LAN Setup](images/router-lan-setup.png)
 
 This is the internal cluster LAN side of the router/firewall. The router/firewall has an internal LAN address of `192.168.0.254`, with an IP subnet mask of `255.255.255.0`. Note, this is a different network than the WAN; `192.168.1` for the WAN, and `192.168.0` for the LAN. The router/firewall DNS Server is enabled for the LAN, and will serve addresses to connecting hosts in the range `192.168.0.101` to `192.168.0.201`. These are hosts plugged into one of the LAN sockets of the router/firewall or network switch. This does not include the cluster compute nodes, which have IP addresses reserved based on their MAC addresses. There should be no need to change these settings when the Aerin Cluster is relocated to UCL.
 
-### Router/Firewall LAN IP Reservations
+#### Router/Firewall LAN IP Reservations
 
 ![Router/Firewall LAN IP Reservations](images/router-lan-ip-reservations.png)
 
 To guarantee each compute node is assigned the same LAN IP address across reboots, the router/firewall is configured to serve IP addresses to connecting hosts based upon the host network card MAC address. This is *reserving* an IP address for a particular host. This router/firewall setup page permits the relationship between MAC and IP addresses to be configured. Each line represents a compute node, or `macbook`, with a host name, e.g. `node1`, an IP address to reserve for this host, and the network card MAC address of the host. The MAC address must be known in advance.
 
-### Router/Firewall Remote Admin
+#### Router/Firewall Remote Admin
 
 ![Router/Firewall Remote Admin](images/router-remote-admin.png)
 
 It is convenient to be able to configure the router/firewall remotely from the WAN side of the router firewall. This means that a network cable does not have to be plugged into one of the LAN sockets on the router/firewall or network switch to configure the router/firewall. For example, once re-located to UCL, the Aerin Cluster, with router/firewall and switch, can be sited in a suitable location and the router/firewall configured from anywhere on the UCL internal network.
 
-### Router/Firewall SSH Access
+#### Router/Firewall SSH Access
 
 ![Router/Firewall Remote Admin](images/router-ssh-access.png)
 
 This setup page is used to configure the router/firewall to pass `ssh` packets from the WAN side of the router/firewall through the firewall to `node1`. This permits access to the compute nodes from the WAN. So, in a similar manner to the remote administration of the router/firewall, the Aerin Cluster can be sited in a suitable location at UCL, and the Aerin Cluster compute nodes, via `node1`, can be accessed using `ssh` from anywhere on the internal UCL network.
 
-### Router/Firewall Respond to Ping
+#### Router/Firewall Respond to Ping
 
 ![Router/Firewall Remote Admin](images/router-respond-to-ping.png)
 
@@ -250,16 +265,16 @@ Raspberry Pi Imager is used to write the Ubuntu image to the card as follows:
 ![Write Ubuntu Image to MicroSD Card](images/imager-write.png)
 
 
-# Ubuntu Installation
+## Ubuntu Installation
 
 Having written the Ubuntu image to each MicroSD card, place the card in each node and plug in the power cable. 
 
 The `cloud-init` configuration process will now start. Each node will acquire its IP address from the router/firewall, setup system users, update the `apt` cache, upgrade the system, download software packages, set the hostname (based on the IP address), and finally reboot.
 
 
-# Post-Installation Tasks
+## Post-Installation Tasks
 
-## Complete the OpenMPI Password-Less Process
+### Complete the OpenMPI Password-Less Process
 
 The public key for user `john` was installed on each node by `cloud-init`.
 
@@ -304,7 +319,7 @@ This completes the process.
 Subsequent `ssh` access to `node2` to `node9` from `node1` will be done using password-less public key authentication. This is the mechanism that OpenMPI will use.
 
 
-## Uninstall unattended-upgrades
+### Uninstall unattended-upgrades
 
 The `unattended-upgrades` package is installed automatically. This can potentially interfere with long running benchmarks, so it is preferable to uninstall this package from each node. This can be done using Pi Cluster Tools.
 
@@ -323,7 +338,7 @@ $ ~/picluster/tools/upgrade
 ```
 
 
-## Add Ubuntu Source Repositories
+### Add Ubuntu Source Repositories
 
 The Ubuntu source repositories are required to rebuilding the kernel and other Ubuntu packages. These repositories are added as follows:
 
@@ -345,7 +360,7 @@ And finally, update the `apt` repository cache:
 $ sudo apt update
 ```
 
-## Create a Project Repository
+### Create a Project Repository
 
 A project repository on `node1` is required to hold all project software and results. This repository is mirrored with the GitHub project repository.
 
