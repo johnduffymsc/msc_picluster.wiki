@@ -68,7 +68,7 @@ $ cd debian.raspi
 $ sudo cp changelog changelog.original
 ```
 
-In this example, the kernel version is appended with `+np+jf` to indicate that a *no-preemption* kernel scheduler is used, *Jumbo Frame* support is included:
+In this example, the kernel version is appended with `+np+jf` to indicate that a *no-preemption* kernel scheduler is used, and *Jumbo Frame* support is included:
 
 ```
 linux-raspi (5.4.0-1015.15+np+jf) focal; urgency=medium
