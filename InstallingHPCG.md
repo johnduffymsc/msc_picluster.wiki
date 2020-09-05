@@ -1,6 +1,6 @@
 # Installing HP Conjugate Gradients (HPCG)
 
-These instructions are derived from the `INSTALL` and ``QUICKSTART` files in the `hpcg-3.1` top-level source directory.
+These instructions are derived from the `INSTALL` and `QUICKSTART` files in the `hpcg-3.1` top-level source directory.
 
 The main build difference between HPCG and HPL is that HPCG can be built as either a single-threaded serial program, or a multi-threaded OpenMP program. It is not the BLAS library which is either single or multi-threaded. In fact, HPCG does not use a BLAS library. To investigate the performance of HPCG in either single-threaded or multi-threaded versions requires building two HPCG programs.
 
