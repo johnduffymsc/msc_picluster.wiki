@@ -18,7 +18,7 @@ $ rm hpcg-3.1.tar
 $ cd hpcg-3.1
 ```
 
-## Serial HPCG}
+## Serial HPCG
 
 Create a `Make.picluster_serial` file for the serial build:
 
