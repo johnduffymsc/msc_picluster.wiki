@@ -37,26 +37,24 @@ $ ip addr show eth0 | grep link/ether
 
 This will display output similar to this:
 
-\lstset{style=term}
-\begin{lstlisting}[]
+```
 link/ether dc:a6:32:60:7b:cd brd ff:ff:ff:ff:ff:ff
-\end{lstlisting}
+```
 
-The MAC address is the \verb|dc:a6:32:60:7b:cd| part of the command output. Make a note of this for each node.
+The MAC address is the ```dc:a6:32:60:7b:cd``` part of the command output. Make a note of this for each node.
 
 
 ## Generate User Key Pair
 
-OpenMPI requires password-less access to each node. This is achieved with \verb|ssh| using public-key encryption. The private and public keys for user \verb|john| are generated on \verb|macbook|. The public key is distributed to each node via \verb|cloud-init| during Ubuntu installation. The private key is subsequently manually copied to \verb|node1|.
+OpenMPI requires password-less access to each node. This is achieved with ```ssh``` using public-key encryption. The private and public keys for user ```john``` are generated on ```macbook```. The public key is distributed to each node via ```cloud-init``` during Ubuntu installation. The private key is subsequently manually copied to ```node1```.
 
-To generate the key pair on \verb|macbook| (a passphrase is not used):
+To generate the key pair on ```macbook``` (a passphrase is not used):
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ ssh-genkey -t rsa -C john
-\end{lstlisting}
+```
 
-This creates two files, the private key \verb|id_rsa|, and the public key \verb|id_rsa.pub|. The contents of the public key file is copied to the \verb|users| section of the \verb|cloud-init| \verb|user-data| file, in this case for user \verb|john|. The private key is copied to \verb|node1| during post-installation tasks.
+This creates two files, the private key ```id_rsa```, and the public key ```id_rsa.pub```. The contents of the public key file is copied to the ```users``` section of the ```cloud-init` ```user-data``` file, in this case for user ```john```. The private key is copied to ```node1``` during post-installation tasks.
 
 
 ## Amend ```macbook``` ```/etc/hosts```
