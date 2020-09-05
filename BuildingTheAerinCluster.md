@@ -95,8 +95,8 @@ The router/firewall configuration consists of the following actions:
 - Set the LAN IP address, subnet mask, and DHCP server IP address range
 - Configure the LAN IP address reservations (this requires the node MAC addresses)
 - Enable router/firewall remote administration
-- Enable WAN access to \verb|node1| via \verb|ssh|
-- Enable router/firewall response to \verb|ping| (for network connectivity testing)
+- Enable WAN access to `node1` via `ssh`
+- Enable router/firewall response to `ping` (for network connectivity testing)
 
 
 Each of these actions is carried out using the router/firewall web-based setup, and is described below.
@@ -105,7 +105,7 @@ The default (and unchanged) LAN IP address for the router/firewall is `192.168.0
 
 ### Router/Firewall WAN Setup
 
-![Router/Firewall WAN Setup](../router-wan-setup.pdf)
+![Router/Firewall WAN Setup](../router-wan-setup.png)
 
 This is the outside-world facing side of the cluster router/firewall. The WAN IP address is set to a static IP address of `192.168.1.253`, with an IP subnet mask of `255.255.255.0`. In my home environment this is the internal home subnet of my ADSL router. The ADSL router is the internet Gateway with an IP address of `192.168.1.254`, and also acts as the Primary DNS Server. The Secondary DNS Server IP address of `8.8.8.8` is Google's public DNS Server. Once re-located to UCL, these IP addresses would be changed to match the UCL's internal network.
 
