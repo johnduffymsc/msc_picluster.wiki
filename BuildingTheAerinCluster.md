@@ -103,37 +103,37 @@ The default (and unchanged) LAN IP address for the router/firewall is `192.168.0
 
 ### Router/Firewall WAN Setup
 
-![Router/Firewall WAN Setup](router-wan-setup.png)
+![Router/Firewall WAN Setup](images/router-wan-setup.png)
 
 This is the outside-world facing side of the cluster router/firewall. The WAN IP address is set to a static IP address of `192.168.1.253`, with an IP subnet mask of `255.255.255.0`. In my home environment this is the internal home subnet of my ADSL router. The ADSL router is the internet Gateway with an IP address of `192.168.1.254`, and also acts as the Primary DNS Server. The Secondary DNS Server IP address of `8.8.8.8` is Google's public DNS Server. Once re-located to UCL, these IP addresses would be changed to match the UCL's internal network.
 
 ### Router/Firewall LAN Setup
 
-![Router/Firewall LAN Setup](router-lan-setup.png)
+![Router/Firewall LAN Setup](images/router-lan-setup.png)
 
 This is the internal cluster LAN side of the router/firewall. The router/firewall has an internal LAN address of `192.168.0.254`, with an IP subnet mask of `255.255.255.0`. Note, this is a different network than the WAN; `192.168.1` for the WAN, and `192.168.0` for the LAN. The router/firewall DNS Server is enabled for the LAN, and will serve addresses to connecting hosts in the range `192.168.0.101` to `192.168.0.201`. These are hosts plugged into one of the LAN sockets of the router/firewall or network switch. This does not include the cluster compute nodes, which have IP addresses reserved based on their MAC addresses. There should be no need to change these settings when the Aerin Cluster is relocated to UCL.
 
 ### Router/Firewall LAN IP Reservations
 
-![Router/Firewall LAN IP Reservations](router-lan-ip-reservations.png)
+![Router/Firewall LAN IP Reservations](images/router-lan-ip-reservations.png)
 
 To guarantee each compute node is assigned the same LAN IP address across reboots, the router/firewall is configured to serve IP addresses to connecting hosts based upon the host network card MAC address. This is *reserving* an IP address for a particular host. This router/firewall setup page permits the relationship between MAC and IP addresses to be configured. Each line represents a compute node, or `macbook`, with a host name, e.g. `node1`, an IP address to reserve for this host, and the network card MAC address of the host. The MAC address must be known in advance.
 
 ### Router/Firewall Remote Admin
 
-![Router/Firewall Remote Admin](router-remote-admin.png)
+![Router/Firewall Remote Admin](images/router-remote-admin.png)
 
 It is convenient to be able to configure the router/firewall remotely from the WAN side of the router firewall. This means that a network cable does not have to be plugged into one of the LAN sockets on the router/firewall or network switch to configure the router/firewall. For example, once re-located to UCL, the Aerin Cluster, with router/firewall and switch, can be sited in a suitable location and the router/firewall configured from anywhere on the UCL internal network.
 
 ### Router/Firewall SSH Access
 
-![Router/Firewall Remote Admin](router-ssh-access.png)
+![Router/Firewall Remote Admin](images/router-ssh-access.png)
 
 This setup page is used to configure the router/firewall to pass `ssh` packets from the WAN side of the router/firewall through the firewall to `node1`. This permits access to the compute nodes from the WAN. So, in a similar manner to the remote administration of the router/firewall, the Aerin Cluster can be sited in a suitable location at UCL, and the Aerin Cluster compute nodes, via `node1`, can be accessed using `ssh` from anywhere on the internal UCL network.
 
 ### Router/Firewall Respond to Ping
 
-![Router/Firewall Remote Admin](router-respond-to-ping.png)
+![Router/Firewall Remote Admin](images/router-respond-to-ping.png)
 
 Particularly during the build stage of the Aerin Cluster, it was useful to be able to `ping` the router/firewall to test for network connectivity. For enhanced security, by default, the router/firewall is not configured to respond to `ping` requests. This setup page enables `ping` request responses.
 
@@ -142,44 +142,109 @@ Particularly during the build stage of the Aerin Cluster, it was useful to be ab
 
 The idea is to have a single (tweaked) Ubuntu 20.04 64-bit image which can be used to install Ubuntu 20.04 on all of the compute nodes. This is described in Chapter 3. This section details the steps required.
 
+### Create the Installation Image
 
-%
-% SUB SECTION
-%
-\subsection{Create the Installation Image}
+On `macbook`:
 
-On \verb|macbook|:
+- Download the Raspberry Pi 4 Ubuntu 20.04 LTS 64-bit pre-installed server image from the Ubuntu website
+- Double click the compressed the `.xz` file to extract the `.img` file
+- Double click the `.img` file to mount the image in the `macbook` filesystem as `/Volumes/system-boot`
+- Amend the `user-data` file which stores the `cloud-init` configuration
+- Eject/unmount the `.img` file
+- Use Raspberry Pi Imager to erase each node's MicroSD card and burn the Ubuntu image
 
-\begin{itemize}
-  \item Download the Raspberry Pi 4 Ubuntu 20.04 LTS 64-bit pre-installed server image from the Ubuntu website
-  \item Double click the compressed the \verb|.xz| file to extract the \verb|.img| file
-  \item Double click the \verb|.img| file to mount the image in the \verb|macbook| filesystem as \verb|/Volumes/system-boot|
-  \item Amend the \verb|user-data| file which stores the \verb|cloud-init| configuration, as per Listing 7.2
-  \item Eject/unmount the \verb|.img| file
-  \item Use Raspberry Pi Imager to erase each node's MicroSD card and burn the Ubuntu image, as per Figure 7.7 and Figure 7.8
-\end{itemize}
+The `user-data` file contains the following:
 
-\lstset{style=listing, float=H}
-\lstinputlisting[caption=/Volumes/system-boot/user-data]{picluster/cloud-init/user-data-dissertation}
+```
+#cloud-config
 
-\begin{figure}[H]
-	\centering	
-	\includegraphics[width=1.0\textwidth]{screenshots/imager-erase.png}
-	\caption{Using Raspberry Pi Imager to erase and format a MicroSD card.}
-\end{figure}
+# This is the user-data configuration file for cloud-init. By default this sets
+# up an initial user called "ubuntu" with password "ubuntu", which must be
+# changed at first login. However, many additional actions can be initiated on
+# first boot from this file. The cloud-init documentation has more details:
+#
+# https://cloudinit.readthedocs.io/
 
-\begin{figure}[H]
-	\centering	
-	\includegraphics[width=1.0\textwidth]{screenshots/imager-write.png}
-	\caption{Using Raspberry Pi Imager to write the server image to a MicroSD card.}
-\end{figure}
+# On first boot, set the (default) ubuntu user's password to "ubuntu" and
+# expire user passwords
+chpasswd:
+  expire: true 
+  list:
+  - ubuntu:ubuntu
+  - john:john
+
+# Enable password authentication with the SSH daemon
+ssh_pwauth: true
+
+## Add users and groups to the system, and import keys with the ssh-import-id
+groups:
+- john: [john]
+
+users:
+- default
+- name: john
+  gecos: John Duffy
+  primary_group: john
+  sudo: ALL=(ALL) NOPASSWD:ALL
+  shell: /bin/bash
+  ssh_authorized_keys:
+  - ssh-rsa ...= john
+
+## Update apt database and upgrade packages on first boot
+package_update: true
+package_upgrade: true
+
+## Install additional packages on first boot
+packages:
+- git
+- tree
+- unzip
+- iperf
+- net-tools
+- linux-tools-common
+- linux-tools-raspi
+- build-essential
+- gfortran
+- gdb
+- fakeroot
+- devscripts
+- openmpi-bin
+- libblis3-serial
+- libblis3-openmp
+- libopenblas0-serial
+- libopenblas0-openmp
+
+## Write arbitrary files to the file-system (including binaries!)
+write_files:
+- path: /etc/hosts
+  content: |
+    127.0.0.1 localhost
+    192.168.0.1 node1
+    192.168.0.2 node2
+    192.168.0.3 node3
+    192.168.0.4 node4
+    192.168.0.5 node5
+    192.168.0.6 node6
+    192.168.0.7 node7
+    192.168.0.8 node8
+    192.168.0.9 node9
+  permissions: '0644'
+  owner: root:root
+
+## Run arbitrary commands at rc.local like time
+runcmd:
+- hostnamectl set-hostname --static node$(hostname -i | cut -d ' ' -f 1 | cut -d '.' -f 4)
+- reboot
+```
+
+And Raspberry Pi Imager is used as follows to erase the MicroSD card and then write the Ubuntu image to the card:
+
+![Erase MicroSD Card](images/imager-erase.png)
+
+![Write Ubuntu Image to MicroSD Card](images/imager-write.png)
 
 
-
-%
-% SECTION
-%
-\section{Ubuntu Installation}
+## Ubuntu Installation
 
 Having burnt the installation image to each MicroSD card, place the card in each node and plug in the power cable. The \verb|cloud-init| configuration process will now start. Each node will acquire its IP address from the router/firewall, setup system users, update the \verb|apt| cache, upgrade the system, download software packages, set the hostname (based on the IP address), and finally reboot.
 
