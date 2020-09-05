@@ -7,7 +7,7 @@ The firmware for the Raspberry Pi 4 is stored in Electrically Erasable Programma
 
 It is important that each node of the cluster is using the same firmware. This ensures each node operates in the same manner, and performance is uniform across the cluster.
 
-It is recommended to update the EEPROM using the ```rpi-eeprom-update``` command included with Raspberry Pi OS. A separate MicroSD card was used to install Raspberry Pi OS for this purpose.
+It is recommended to update the EEPROM using the `rpi-eeprom-update` command included with Raspberry Pi OS. A separate MicroSD card was used to install Raspberry Pi OS for this purpose.
 
 Having booted each Raspberry Pi with Raspberry Pi OS, to determine if any firmware updates are available, type the following:
 
@@ -46,18 +46,18 @@ The MAC address is the ```dc:a6:32:60:7b:cd``` part of the command output. Make 
 
 ## Generate User Key Pair
 
-OpenMPI requires password-less access to each node. This is achieved with ```ssh``` using public-key encryption. The private and public keys for user ```john``` are generated on ```macbook```. The public key is distributed to each node via ```cloud-init``` during Ubuntu installation. The private key is subsequently manually copied to ```node1```.
+OpenMPI requires password-less access to each node. This is achieved with `ssh` using public-key encryption. The private and public keys for user `john` are generated on `macbook`. The public key is distributed to each node via `cloud-init` during Ubuntu installation. The private key is subsequently manually copied to `node1`.
 
-To generate the key pair on ```macbook``` (a passphrase is not used):
+To generate the key pair on `macbook` (a passphrase is not used):
 
 ```
 $ ssh-genkey -t rsa -C john
 ```
 
-This creates two files, the private key ```id_rsa```, and the public key ```id_rsa.pub```. The contents of the public key file is copied to the ```users``` section of the ```cloud-init` ```user-data``` file, in this case for user ```john```. The private key is copied to ```node1``` during post-installation tasks.
+This creates two files, the private key `id_rsa`, and the public key `id_rsa.pub`. The contents of the public key file is copied to the `users` section of the `cloud-init` `user-data` file, in this case for user `john`. The private key is copied to `node1` during post-installation tasks.
 
 
-## Amend ```macbook``` ```/etc/hosts```
+## Amend `macbook` `/etc/hosts`
 
 To enable access to a cluster node (from within the cluster LAN) without having to type the LAN IP address, add the following to \verb|macbook| \verb|/etc/hosts|:
 
