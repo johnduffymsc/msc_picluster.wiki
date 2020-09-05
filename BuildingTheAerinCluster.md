@@ -1,7 +1,7 @@
 
 # Preliminary Tasks
 
-## Update Raspberry Pi EEPROMs
+## Update Raspberry Pi 4 EEPROMs
 
 The firmware for the Raspberry Pi 4 is stored in Electrically Erasable Programmable Read-Only Memory (EEPROM). Updates to the firmware, which include functionality enhancements and bug fixes, are published at regular intervals. These updates are ``flashed'' to the EEPROM.
 
@@ -11,20 +11,18 @@ It is recommended to update the EEPROM using the \verb|rpi-eeprom-update| comman
 
 Having booted each Raspberry Pi with Raspberry Pi OS, to determine if any firmware updates are available, type the following:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ sudo rpi-eeprom-update
-\end{lstlisting}
+```
 
 This will advise if a firmware update is available.
 
 If an update is available, update the firmware using the following commands:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ sudo rpi-eeprom-update -a
 $ sudo reboot
-\end{lstlisting}
+```
 
 Following the reboot the new firmware will be installed (now is a convenient time to obtain the node MAC address, see next section). On completion, the Raspberry Pi can be shutdown and rebooted with Ubuntu 20.04 LTS 64-bit. 
 
@@ -33,10 +31,9 @@ Following the reboot the new firmware will be installed (now is a convenient tim
 
 The MAC address of each node is required to configure the cluster LAN IP address reservations. To determine the MAC address, type the following on each node:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ ip addr show eth0 | grep link/ether 
-\end{lstlisting}
+```
 
 This will display output similar to this:
 
