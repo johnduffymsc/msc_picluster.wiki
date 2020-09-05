@@ -1,23 +1,7 @@
 
-\chapter{The Aerin Cluster}
+# Preliminary Tasks
 
-
-%
-% SECTION
-%
-\section{Introduction}
-
-
-%
-% SECTION
-%
-\section{Preliminary Tasks}
-
-
-%
-% SUB SECTION
-%
-\subsection{Update Raspberry Pi EEPROMs}
+## Update Raspberry Pi EEPROMs
 
 The firmware for the Raspberry Pi 4 is stored in Electrically Erasable Programmable Read-Only Memory (EEPROM). Updates to the firmware, which include functionality enhancements and bug fixes, are published at regular intervals. These updates are ``flashed'' to the EEPROM.
 
@@ -45,10 +29,7 @@ $ sudo reboot
 Following the reboot the new firmware will be installed (now is a convenient time to obtain the node MAC address, see next section). On completion, the Raspberry Pi can be shutdown and rebooted with Ubuntu 20.04 LTS 64-bit. 
 
 
-%
-% SUB SECTION
-%
-\subsection{Obtain Raspberry Pi MAC Addresses}
+## Obtain Raspberry Pi MAC Addresses
 
 The MAC address of each node is required to configure the cluster LAN IP address reservations. To determine the MAC address, type the following on each node:
 
@@ -67,10 +48,7 @@ link/ether dc:a6:32:60:7b:cd brd ff:ff:ff:ff:ff:ff
 The MAC address is the \verb|dc:a6:32:60:7b:cd| part of the command output. Make a note of this for each node.
 
 
-%
-% SUB SECTION
-%
-\subsection{Generate User Key Pair}
+## Generate User Key Pair
 
 OpenMPI requires password-less access to each node. This is achieved with \verb|ssh| using public-key encryption. The private and public keys for user \verb|john| are generated on \verb|macbook|. The public key is distributed to each node via \verb|cloud-init| during Ubuntu installation. The private key is subsequently manually copied to \verb|node1|.
 
@@ -84,7 +62,7 @@ $ ssh-genkey -t rsa -C john
 This creates two files, the private key \verb|id_rsa|, and the public key \verb|id_rsa.pub|. The contents of the public key file is copied to the \verb|users| section of the \verb|cloud-init| \verb|user-data| file, in this case for user \verb|john|. The private key is copied to \verb|node1| during post-installation tasks.
 
 
-\subsection{Amend \texttt{macbook} \texttt{/etc/hosts}}
+## Amend ```macbook``` ```/etc/hosts```
 
 To enable access to a cluster node (from within the cluster LAN) without having to type the LAN IP address, add the following to \verb|macbook| \verb|/etc/hosts|:
 
@@ -117,11 +95,7 @@ $ ssh node1
 \end{lstlisting}
 
 
-%
-% SUB SECTION
-%
-
-\subsection{Router/Firewall Configuration}
+## Router/Firewall Configuration
 
 The router/firewall configuration consists of the following actions:
 
