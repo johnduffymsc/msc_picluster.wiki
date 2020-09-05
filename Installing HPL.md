@@ -1,1 +1,1 @@
-# Installing High Performance Linpack (HPL) Benchmark
+# Installing High Performance Linpack (HPL)

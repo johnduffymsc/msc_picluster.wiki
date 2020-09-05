@@ -1,1 +1,1 @@
-# Installing HPC Challenge (HPCC) Benchmark
+# Installing HPC Challenge (HPCC)

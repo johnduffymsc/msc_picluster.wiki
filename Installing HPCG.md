@@ -1,1 +1,1 @@
-# Installing HP Conjugate Gradients (HPCG) Benchmark
+# Installing HP Conjugate Gradients (HPCG)
