@@ -41,7 +41,7 @@ This will display output similar to this:
 link/ether dc:a6:32:60:7b:cd brd ff:ff:ff:ff:ff:ff
 ```
 
-The MAC address is the ```dc:a6:32:60:7b:cd``` part of the command output. Make a note of this for each node.
+The MAC address is the `dc:a6:32:60:7b:cd` part of the command output. Make a note of this for each node.
 
 
 ## Generate User Key Pair
@@ -54,15 +54,14 @@ To generate the key pair on `macbook` (a passphrase is not used):
 $ ssh-genkey -t rsa -C john
 ```
 
-This creates two files, the private key ``id_rsa``, and the public key ``id_rsa.pub``. The contents of the public key file is copied to the ``users`` section of the ``cloud-init`` ``user-data`` file, in this case for user ``john``. The private key is copied to ``node1`` during post-installation tasks.
+This creates two files, the private key `id_rsa`, and the public key `id_rsa.pub`. The contents of the public key file is copied to the `users` section of the `cloud-init` `user-data` file, in this case for user `john`. The private key is copied to `node1` during post-installation tasks.
 
 
-## Amend ``macbook`` ``/etc/hosts``
+## Amend macbook /etc/hosts
 
-To enable access to a cluster node (from within the cluster LAN) without having to type the LAN IP address, add the following to \verb|macbook| \verb|/etc/hosts|:
+To enable access to a cluster node (from within the cluster LAN) without having to type the LAN IP address, add the following to `macbook` `/etc/hosts`:
 
-\lstset{style=listing}
-\begin{lstlisting}[numbers=none, caption=/etc/hosts]
+```
 192.168.0.1 node1
 192.168.0.2 node2
 192.168.0.3 node3
@@ -72,40 +71,37 @@ To enable access to a cluster node (from within the cluster LAN) without having 
 192.168.0.7 node7
 192.168.0.8 node8
 192.168.0.9 node9
-\end{lstlisting}
+```
 
 This enables the easier to remember (and type):
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ ssh john@node1
-\end{lstlisting}
+```
 
-And, providing the username on \verb|macbook| is the same as the Linux username created by \verb|cloud-init|,
+And, providing the username on `macbook` is the same as the Linux username created by `cloud-init`,
 the abbreviated:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ ssh node1
-\end{lstlisting}
+```
 
 
 ## Router/Firewall Configuration
 
 The router/firewall configuration consists of the following actions:
 
-\begin{itemize}
-  \item Set the WAN IP address, subnet mask and DNS servers
-  \item Set the LAN IP address, subnet mask, and DHCP server IP address range
-  \item Configure the LAN IP address reservations (this requires the node MAC addresses)
-  \item Enable router/firewall remote administration
-  \item Enable WAN access to \verb|node1| via \verb|ssh|
-  \item Enable router/firewall response to \verb|ping| (for network connectivity testing)
-\end{itemize}
+- Set the WAN IP address, subnet mask and DNS servers
+- Set the LAN IP address, subnet mask, and DHCP server IP address range
+- Configure the LAN IP address reservations (this requires the node MAC addresses)
+- Enable router/firewall remote administration
+- Enable WAN access to \verb|node1| via \verb|ssh|
+- Enable router/firewall response to \verb|ping| (for network connectivity testing)
+
 
 Each of these actions is carried out using the router/firewall web-based setup, and is depicted in Figure 7.1 to Figure 7.6.
 
-The default (and unchanged) LAN IP address for the router/firewall is \verb|192.168.0.254|. The default (and unchanged) username and password for the web-based setup is \verb|admin| and \verb|password|.
+The default (and unchanged) LAN IP address for the router/firewall is `192.168.0.254`. The default (and unchanged) username and password for the web-based setup is `admin` and `password`.
 
 \begin{figure}[H]
 	\centering	
