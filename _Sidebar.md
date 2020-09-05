@@ -6,3 +6,4 @@
 * [Running HPL](RunningHPL)
 * [Running HPCC](RunningHPCC)
 * [Running HPCG](RunningHPCG)
+* [Ubuntu Kernel Build Procedure](UbuntuKernelBuildProcedure)
