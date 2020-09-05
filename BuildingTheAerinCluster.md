@@ -54,10 +54,10 @@ To generate the key pair on `macbook` (a passphrase is not used):
 $ ssh-genkey -t rsa -C john
 ```
 
-This creates two files, the private key `id_rsa`, and the public key `id_rsa.pub`. The contents of the public key file is copied to the `users` section of the `cloud-init` `user-data` file, in this case for user `john`. The private key is copied to `node1` during post-installation tasks.
+This creates two files, the private key ``id_rsa``, and the public key ``id_rsa.pub``. The contents of the public key file is copied to the ``users`` section of the ``cloud-init`` ``user-data`` file, in this case for user ``john``. The private key is copied to ``node1`` during post-installation tasks.
 
 
-## Amend `macbook` `/etc/hosts`
+## Amend ``macbook`` ``/etc/hosts``
 
 To enable access to a cluster node (from within the cluster LAN) without having to type the LAN IP address, add the following to \verb|macbook| \verb|/etc/hosts|:
 
