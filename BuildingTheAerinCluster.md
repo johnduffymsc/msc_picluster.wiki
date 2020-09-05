@@ -3,11 +3,11 @@
 
 ## Update Raspberry Pi 4 EEPROMs
 
-The firmware for the Raspberry Pi 4 is stored in Electrically Erasable Programmable Read-Only Memory (EEPROM). Updates to the firmware, which include functionality enhancements and bug fixes, are published at regular intervals. These updates are ``flashed'' to the EEPROM.
+The firmware for the Raspberry Pi 4 is stored in Electrically Erasable Programmable Read-Only Memory (EEPROM). Updates to the firmware, which include functionality enhancements and bug fixes, are published at regular intervals. These updates are *flashed* to the EEPROM.
 
 It is important that each node of the cluster is using the same firmware. This ensures each node operates in the same manner, and performance is uniform across the cluster.
 
-It is recommended to update the EEPROM using the \verb|rpi-eeprom-update| command included with Raspberry Pi OS. A separate MicroSD card was used to install Raspberry Pi OS for this purpose.
+It is recommended to update the EEPROM using the ```rpi-eeprom-update``` command included with Raspberry Pi OS. A separate MicroSD card was used to install Raspberry Pi OS for this purpose.
 
 Having booted each Raspberry Pi with Raspberry Pi OS, to determine if any firmware updates are available, type the following:
 
