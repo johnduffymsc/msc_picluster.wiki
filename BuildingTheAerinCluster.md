@@ -237,147 +237,126 @@ runcmd:
 - reboot
 ```
 
-And Raspberry Pi Imager is used as follows to erase the MicroSD card and then write the Ubuntu image to the card:
+### Erase MicroSD Card
+
+Raspberry Pi Imager is used to erase the MicroSD card as follows:
 
 ![Erase MicroSD Card](images/imager-erase.png)
+
+### Write Ubuntu Image to MicroSD Card
+
+Raspberry Pi Imager is used to write the Ubuntu image to the card as follows:
 
 ![Write Ubuntu Image to MicroSD Card](images/imager-write.png)
 
 
-## Ubuntu Installation
+# Ubuntu Installation
 
-Having burnt the installation image to each MicroSD card, place the card in each node and plug in the power cable. The \verb|cloud-init| configuration process will now start. Each node will acquire its IP address from the router/firewall, setup system users, update the \verb|apt| cache, upgrade the system, download software packages, set the hostname (based on the IP address), and finally reboot.
+Having written the Ubuntu image to each MicroSD card, place the card in each node and plug in the power cable. 
 
-
-%
-% SECTION
-%
-\section{Post-Installation Tasks}
+The `cloud-init` configuration process will now start. Each node will acquire its IP address from the router/firewall, setup system users, update the `apt` cache, upgrade the system, download software packages, set the hostname (based on the IP address), and finally reboot.
 
 
-%
-% SUB SECTION
-%
-\subsection{Complete the OpenMPI Password-Less Process}
+# Post-Installation Tasks
 
-The user \verb|john|'s public key was installed on each node by \verb|cloud-init|.
+## Complete the OpenMPI Password-Less Process
 
-It remains to copy the private key to \verb|node1|:
+The public key for user `john` was installed on each node by `cloud-init`.
 
-\lstset{style=type}
-\begin{lstlisting}
+It remains to copy the private key to `node1`:
+
+```
 $ scp ~/.ssh/id_rsa node1:~/.ssh
-\end{lstlisting}
+```
 
-To complete the process the host keys from \verb|node2| to \verb|node9| need to be imported into the \verb|known_hosts| file of \verb|node1|.
+To complete the process the host keys from `node2` to `node9` need to be imported into the `known_hosts` file of `node1`.
 
-From \verb|macbook|, \verb|ssh| into \verb|node1|:
+From `macbook`, `ssh` into `node1`:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ ssh node1
-\end{lstlisting}
+```
 
-Then from \verb|node1|, \verb|ssh| into \verb|node2| to \verb|node9| in turn, for example:
+Then from `node1`, `ssh` into `node2` to `node9` in turn, for example:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ ssh node2
-\end{lstlisting}
-
+```
 
 This will generate a message similar to this:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 The authenticity of host 'node2 (192.168.0.2)' can't be established.
 ECDSA key fingerprint is SHA256:5VgsnN2nPvpfbJmALh3aJdOeT/NvDXqN8TCreQyNaFA.
 Are you sure you want to continue connecting (yes/no/[fingerprint])?
-\end{lstlisting}
+```
 
-Responding \verb|yes| to this this message, imports the \verb|node2| host key into the \verb|~/.ssh/known_hosts| file of \verb|node1|.
+Responding `yes` to this this message, imports the `node2` host key into the `~/.ssh/known_hosts` file of `node1`.
 
 Then exit from the connected node:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ exit
-\end{lstlisting}
+```
 
 This completes the process.
 
-Subsequent \verb|ssh| access to \verb|node2| to \verb|node9| from \verb|node1| will be done using password-less public key authentication. This is the mechanism that OpenMPI will use.
+Subsequent `ssh` access to `node2` to `node9` from `node1` will be done using password-less public key authentication. This is the mechanism that OpenMPI will use.
 
 
-%
-% SUB SECTION
-%
+## Uninstall unattended-upgrades
 
-\subsection{Uninstall \texttt{unattended-upgrades}}
+The `unattended-upgrades` package is installed automatically. This can potentially interfere with long running benchmarks, so it is preferable to uninstall this package from each node. This can be done using Pi Cluster Tools.
 
-The \verb|unattended-upgrades| package is installed automatically. This can potentially interfere with long running benchmarks, so it is preferable to uninstall this package from each node. This can be done using Pi Cluster Tools.
+From `macbook`:
 
-From \verb|macbook|:
-
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ ssh node1
 $ ~/picluster/tools/do "sudo apt remove unattended-upgrades"
-\end{lstlisting}
+```
 
 It is important not to forget to manually upgrade the cluster regularly using Pi Cluster Tools:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ ssh node1
 $ ~/picluster/tools/upgrade
-\end{lstlisting}
+```
 
 
-
-%
-% SUB SECTION
-%
-\subsection{Add Ubuntu Source Repositories}
+## Add Ubuntu Source Repositories
 
 The Ubuntu source repositories are required to rebuilding the kernel and other Ubuntu packages. These repositories are added as follows:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ ssh node1
 $ sudo touch /etc/apt/sources/list.d/picluster.list
-\end{lstlisting}
+```
 
-Then add the following to the newly created \verb|picluster.list| file:
+Then add the following to the newly created `picluster.list` file:
 
-\lstset{style=listing}
-\begin{lstlisting}[caption=/etc/apt/sources.list.d/picluster.list]
+```
 deb-src http://archive.ubuntu.com/ubuntu focal main universe
 deb-src http://archive.ubuntu.com/ubuntu focal-updates main universe
-\end{lstlisting}
+```
 
-And finally, update the \verb|apt| repository cache:
+And finally, update the `apt` repository cache:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ sudo apt update
-\end{lstlisting}
+```
 
-
-
-\subsection{Create a Project Repository}
+## Create a Project Repository
 
 A project repository on \verb|node1| is required to hold all project software and results. This repository is mirrored with the GitHub project repository.
 
 The project repository is created as follows:
 
-\lstset{style=type}
-\begin{lstlisting}[]
+```
 $ ssh node1
 $ mkdir picluster
 $ cd picluster
 $ git init
-\end{lstlisting}
+```
 
 
 
