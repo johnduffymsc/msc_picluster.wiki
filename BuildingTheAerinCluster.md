@@ -4,8 +4,8 @@
 
 The Aerin Cluster consists of the following hardware components:
 
-- 8 x Raspberry Pi 4 Model B compute nodes, \verb|node1| to \verb|node8|
-- 1 x Raspberry Pi 4 Model B build node, \verb|node9|
+- 8 x Raspberry Pi 4 Model B compute nodes, `node1` to `node8`
+- 1 x Raspberry Pi 4 Model B build node, `node9`
 - 9 x Official Raspberry Pi 4 power supplies
 - 9 x Class 10 A1 MicroSD cards
 - 9 x Heatsinks with integrated fans
