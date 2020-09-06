@@ -1,5 +1,5 @@
 * [Home](Home)
-* [Building The Aerin Cluster](BuildingTheAerinCluster)
+* [Building The Aerin Cluster](Building The Aerin Cluster)
 * [Pi Cluster Tools](PiClusterTools)
 * [Installing HPL](InstallingHPL)
 * [Installing HPCC](InstallingHPCC)
