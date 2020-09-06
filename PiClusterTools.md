@@ -1,0 +1,185 @@
+# Pi Cluster Tools
+
+Pi Cluster Tools is a small suite of `bash` scripts which make managing the Aerin Cluster easier and less error prone. Each tool loops over a list of cluster nodes and then invokes a remote action via `ssh`.
+
+The tools are in the `picluster/tools` directory of the `picluster` repository and should be invoked from the command prompt of `node1`.
+
+Note: Pi Cluster Tools are not production quality.
+
+## Upgrade Tool
+
+This tool perfroms an `apt full-upgrade` of the cluster. This is equivalent to `apt-get dist-upgrade` and will potentially upgrade the kernel. The `apt` cache is updated, each node is upgraded, any packages no longer required are uninstalled, and the node is then rebooted.
+
+This tool upgrades all nodes, including `node9`.
+
+Usage:
+```console
+$ ~/picluster/tools/upgrade
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+
+NODES=9
+
+for (( i=$NODES; i>0; i-- ))
+do
+        echo "Upgrading node$i..."
+        ssh node$i sudo apt update
+        ssh node$i sudo apt full-upgrade --yes
+        ssh node$i sudo apt autoremove --yes
+        ssh node$i sudo shutdown -r now
+done
+```
+
+## Shutdown Tool
+
+This tool performs a shutdown of `node1` to `node8`. 
+
+Usage:
+```console
+$ ~/picluster/tools/shutdown
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+
+NODES=8
+
+for (( i=$NODES; i>0; i-- ))
+do
+        echo "Shutting down node$i..."
+        ssh node$i sudo shutdown -h now
+done
+```
+
+## Reboot Tool
+
+This tool performs a reboot of `node1` to `node8`. 
+
+Usage:
+```console
+$ ~/picluster/tools/reboot
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+
+NODES=8
+
+for (( i=$NODES; i>0; i-- ))
+do
+        echo "Rebooting node$i..."
+        ssh node$i sudo shutdown -r now
+done
+```
+
+## BLAS Library Query Tool
+
+This tool uses the Debian *alternatives* mechanism to query which BLAS library is in use on `node1` to `node8`. 
+
+Usage:
+```console
+$ ~/picluster/tools/libblas-query
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+
+NODES=8
+
+for (( i=$NODES; i>0; i-- ))
+do
+        printf "node$i... "
+        ssh node$i update-alternatives --query libblas.so.3-aarch64-linux-gnu \
+                | grep Value: \
+                | gawk '{print $2}'
+done
+```
+
+Sample usage and output:
+```console
+$ ~/picluster/tools/libblas-query
+node8... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
+node7... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
+node6... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
+node5... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
+node4... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
+node3... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
+node2... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
+node1... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
+```
+This sample output indicates that `openblas-serial` version of `libblas.so.3` is currently in use on each node.
+
+## BLAS Library Set Tool
+
+This tool uses the Debian *alternatives* mechanism to set the BLAS library is in use on `node1` to `node8`. This tool takes as a parameter the BLAS libary to set. 
+
+Usage:
+```console
+$ ~/picluster/tools/libblas-set {openblas-serial|operblas-openmp|blis-serial|blis-openmp}
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+
+NODES=8
+
+case $1 in
+        "openblas-serial" | "openblas-openmp" | "blis-serial" | "blis-openmp")
+                for (( i=$NODES; i>0; i-- ))
+                do
+                        printf "node$i... "
+                        ssh node$i sudo update-alternatives --quiet --set \
+                                libblas.so.3-aarch64-linux-gnu \
+                                /usr/lib/aarch64-linux-gnu/$1/libblas.so.3
+                        printf "done\n"
+                done
+                exit
+                ;;
+esac
+
+echo "Usage: libblas-set {openblas-serial|openblas-openmp|blis-serial|blis-openmp}"
+```
+
+Sample usage and output:
+```console
+$ ~/picluster/tools/libblas-set blis-serial
+node8... done
+node7... done
+node6... done
+node5... done
+node4... done
+node3... done
+node2... done
+node1... done
+```
+
+## BLAS Library Do Tool
+
+This is a general purpose tool which *does* something on `node1` to `node8`. The tool avoids the need for repetitive typing which is time consuming and error prone.
+
+Note: The remote action to *do* is required to be in quotation marks.
+
+Usage:
+```console
+$ ~/picluster/tools/do "echo hello" 
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+
+NODES=8
+
+for (( i=$NODES; i>0; i-- ))
+do
+        echo "Doing on node$i... $1"
+        ssh node$i $1
+done
+```

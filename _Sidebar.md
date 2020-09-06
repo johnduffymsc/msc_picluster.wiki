@@ -1,5 +1,6 @@
 * [Home](Home)
 * [Building The Aerin Cluster](BuildingTheAerinCluster)
+* [Pi Cluster Tools](PiClusterTools)
 * [Installing HPL](InstallingHPL)
 * [Installing HPCC](InstallingHPCC)
 * [Installing HPCG](InstallingHPCG)
@@ -7,3 +8,5 @@
 * [Running HPCC](RunningHPCC)
 * [Running HPCG](RunningHPCG)
 * [Ubuntu Kernel Build Procedure](UbuntuKernelBuildProcedure)
+* [Kernel Build With No Preemption Scheduler](KernelBuildWithNoPreemptionScheduler)
+* [Kernel Build With Jumbo Frames Support](KernelBuildWithJumboFramesSupport)

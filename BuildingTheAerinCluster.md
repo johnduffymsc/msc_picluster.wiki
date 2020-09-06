@@ -26,7 +26,7 @@ It is recommended to update the EEPROM using the `rpi-eeprom-update` command inc
 
 Having booted each Raspberry Pi with Raspberry Pi OS, to determine if any firmware updates are available, type the following:
 
-```
+```console
 $ sudo rpi-eeprom-update
 ```
 
@@ -34,7 +34,7 @@ This will advise if a firmware update is available.
 
 If an update is available, update the firmware using the following commands:
 
-```
+```console
 $ sudo rpi-eeprom-update -a
 $ sudo reboot
 ```
@@ -46,13 +46,13 @@ Following the reboot the new firmware will be installed (now is a convenient tim
 
 The MAC address of each node is required to configure the cluster LAN IP address reservations. To determine the MAC address, type the following on each node:
 
-```
+```console
 $ ip addr show eth0 | grep link/ether 
 ```
 
 This will display output similar to this:
 
-```
+```console
 link/ether dc:a6:32:60:7b:cd brd ff:ff:ff:ff:ff:ff
 ```
 
@@ -65,7 +65,7 @@ OpenMPI requires password-less access to each node. This is achieved with `ssh` 
 
 To generate the key pair on `macbook` (a passphrase is not used):
 
-```
+```console
 $ ssh-genkey -t rsa -C john
 ```
 
@@ -76,7 +76,7 @@ This creates two files, the private key `id_rsa`, and the public key `id_rsa.pub
 
 To enable access to a cluster node (from within the cluster LAN) without having to type the LAN IP address, add the following to `macbook` `/etc/hosts`:
 
-```
+```console
 192.168.0.1 node1
 192.168.0.2 node2
 192.168.0.3 node3
@@ -90,14 +90,14 @@ To enable access to a cluster node (from within the cluster LAN) without having 
 
 This enables the easier to remember (and type):
 
-```
+```console
 $ ssh john@node1
 ```
 
 And, providing the username on `macbook` is the same as the Linux username created by `cloud-init`,
 the abbreviated:
 
-```
+```console
 $ ssh node1
 ```
 
@@ -170,7 +170,7 @@ On `macbook`:
 
 The `user-data` file contains the following:
 
-```
+```bash
 #cloud-config
 
 # This is the user-data configuration file for cloud-init. By default this sets
@@ -280,7 +280,7 @@ The public key for user `john` was installed on each node by `cloud-init`.
 
 It remains to copy the private key to `node1`:
 
-```
+```console
 $ scp ~/.ssh/id_rsa node1:~/.ssh
 ```
 
@@ -288,19 +288,19 @@ To complete the process the host keys from `node2` to `node9` need to be importe
 
 From `macbook`, `ssh` into `node1`:
 
-```
+```console
 $ ssh node1
 ```
 
 Then from `node1`, `ssh` into `node2` to `node9` in turn, for example:
 
-```
+```console
 $ ssh node2
 ```
 
 This will generate a message similar to this:
 
-```
+```console
 The authenticity of host 'node2 (192.168.0.2)' can't be established.
 ECDSA key fingerprint is SHA256:5VgsnN2nPvpfbJmALh3aJdOeT/NvDXqN8TCreQyNaFA.
 Are you sure you want to continue connecting (yes/no/[fingerprint])?
@@ -310,7 +310,7 @@ Responding `yes` to this this message, imports the `node2` host key into the `~/
 
 Then exit from the connected node:
 
-```
+```console
 $ exit
 ```
 
@@ -325,14 +325,14 @@ The `unattended-upgrades` package is installed automatically. This can potential
 
 From `macbook`:
 
-```
+```console
 $ ssh node1
 $ ~/picluster/tools/do "sudo apt remove unattended-upgrades"
 ```
 
 It is important not to forget to manually upgrade the cluster regularly using Pi Cluster Tools:
 
-```
+```console
 $ ssh node1
 $ ~/picluster/tools/upgrade
 ```
@@ -342,21 +342,21 @@ $ ~/picluster/tools/upgrade
 
 The Ubuntu source repositories are required to rebuilding the kernel and other Ubuntu packages. These repositories are added as follows:
 
-```
+```console
 $ ssh node1
 $ sudo touch /etc/apt/sources/list.d/picluster.list
 ```
 
 Then add the following to the newly created `picluster.list` file:
 
-```
+```console
 deb-src http://archive.ubuntu.com/ubuntu focal main universe
 deb-src http://archive.ubuntu.com/ubuntu focal-updates main universe
 ```
 
 And finally, update the `apt` repository cache:
 
-```
+```console
 $ sudo apt update
 ```
 
@@ -366,308 +366,9 @@ A project repository on `node1` is required to hold all project software and res
 
 The project repository is created as follows:
 
-```
+```console
 $ ssh node1
 $ mkdir picluster
 $ cd picluster
 $ git init
 ```
-
-
-%
-% CHAPTER
-%
-\chapter{Build Kernel with No Pre-Emption Scheduler}
-
-
-%
-% CHAPTER
-%
-\chapter{Build Kernel with Jumbo Frames Support}
-
-Standard MTU is 1500 bytes...
-
-Maximum payload size is 1472 bytes...
-
-NB of 184 (x 8 bytes for Double Precision) = 1472 bytes...
-
-NB $>$ 184 $=>$ packet fragmentation $=>$ reduced network efficiency...
-
-This causes drop of in performance???...
-
-Max MTU on Raspberry Pi 4 Model B is set at build time to 1500...
-
-Not configurable above 1500...
-
-TODO: EXAMPLE OF ERROR MSG...
-
-Need to build the kernel with higher MTU...
-
-
-Make the required changes to the source... as per REFERENCE
-
-\begin{verbatim}
-    cd linux-raspi-5.4.0 
-
-    sudo vim include/linux/if_vlan.h...
-        #define VLAN_ETH_DATA_LEN   9000
-        #define VLAN_ETH_FRAME_LEN  9018
-    
-    sudo vim include/uapi/linux/if_ether.h...
-        #define ETH_DATA_LEN        9000
-        #define ETH_FRAME_LEN       9014
-    
-    sudo vim drivers/net/ethernet/broadcom/genet/bcmgenet.c...
-        #define RX_BUF_LENGTH       10240
-\end{verbatim}
-
-Add a Jumbo Frames identifier, "+jf", to the new kernel name...
-
-\begin{verbatim}
-    sudo vim debian.raspi/changelog...
-        linux (5.4.0-1013.13+jf) focal; urgency=medium
-        
-\end{verbatim}
-
-
-%
-% CHAPTER
-%
-\chapter{Rebuild OpenBLAS}
-
-\lstset{style=type}
-\begin{lstlisting}
-$ ssh node1
-$ mkdir -p build/openblas
-$ chown -R _apt:root build
-$ cd build/openblas
-$ sudo apt-get source openblas
-$ sudo apt-get build-dep openblas
-$ cd openblas-0.3.8+ds
-\end{lstlisting}
-
-
-Edit cpuid\_arm64.c...
-
-\lstset{style=type}
-\begin{lstlisting}
-$ sudo cp cpuid_arm64.c cpuid_arm64.c.original
-$ sudo vim cpuid_arm64.c
-\end{lstlisting}
-
-
-\lstset{style=type}
-\begin{lstlisting}
-$ diff cpuid_arm64.c cpuid_arm64.c.original
-\end{lstlisting}
-
-\lstset{style=type}
-\begin{lstlisting}
-275c275
-<       printf("#define L2_SIZE 1048576\n");
----
->       printf("#define L2_SIZE 524288\n");
-278c278
-<       printf("#define DTB_DEFAULT_ENTRIES 32\n");
----
->       printf("#define DTB_DEFAULT_ENTRIES 64\n");
-\end{lstlisting}
-
-
-And, then following the instructions in debian/README.Debian
-
-\lstset{style=type}
-\begin{lstlisting}
-$ DEB_BUILD_OPTIONS=custom dpkg-buildpackage -uc -b
-\end{lstlisting}
-
-Once the build is complete..
-
-\lstset{style=type}
-\begin{lstlisting}
-cd ..
-$ sudo apt remove libopenblas0-serial
-$ sudo dpkg -i libopenblas0-serial\_0.3.8+ds-1\_arm64.deb
-\end{lstlisting}
-
-Ensure the correct BLAS library is being used...
-
-\lstset{style=type}
-\begin{lstlisting}
-$ sudo update-alternatives --config libblas.so.3-aarch64-linux-gnu
-\end{lstlisting}
-
-copy to other nodes
-remove old...
-install new...
-
-If more than one BLAS library is installed, check update-alternatives!!!
-
-ssh node2 .. node8
-\lstset{style=type}
-\begin{lstlisting}
-$ ssh node2 sudo apt remove libblas0-serial
-$ scp libopenblas0-serial\_0.3.8+ds-1\_arm64.deb node2:~
-$ ssh sudo dpkg -i libopenblas0-serial\_0.3.8+ds-1\_arm64.deb
-$ ssh sudo update-alternatives --config libblas.so.3-aarch64-linux-gnu
-\end{lstlisting}
-
-
-%
-% CHAPTER
-%
-\chapter{Rebuild BLIS}
-
-\lstset{style=type}
-\begin{lstlisting}
-$ ssh node1
-$ mkdir -p picluster/build/blis
-$ cd picluster/build/blis
-$ apt-get source blis
-$ sudo apt-get build-dep blis
-$ cd blis-0.6.1
-\end{lstlisting}
-
-
-%
-% CHAPTER
-%
-
-\chapter{Build OpenMPI from Source}
-
-Do all of this on node1...
-
-\lstset{style=type}
-\begin{lstlisting}
-$ ssh node1
-\end{lstlisting}
-
-We want to avoid collisions with multiple OpenMPI installations, so remove original installed version...
-
-\lstset{style=type}
-\begin{lstlisting}
-$ sudo apt remove openmpi-common
-$ sudo apt remove openmpi-bin
-$ sudo apt autoremove 
-\end{lstlisting}
-
-OpenMPI requires the libevent-dev package...
-
-\lstset{style=type}
-\begin{lstlisting}
-$ sudo apt install libevent-dev
-\end{lstlisting}
-
-Create a build directory, and download and, and and following BLAH, BLAH build OpenMPI...
-
-\lstset{style=type}
-\begin{lstlisting}
-$ mkdir -p ~/picluster/build/openmpi
-$ cd ~/picluster/build/openmpi
-$ wget https://download.open-mpi.org/release/open-mpi/v4.0/openmpi-4.0.4.tar.gz
-$ gunzip openmpi-4.0.4.tar.gz
-$ tar xvf openmpi-4.0.4.tar
-$ rm openmpi-4.0.4.tar
-$ cd openmpi-4.0.4
-$ mkdir build
-$ cd build
-$ ../configure CFLAGS="-O3 -march=armv8-a -mtune=cortex=a72"
-$ make all
-$ sudo make install
-$ sudo ldconfig
-\end{lstlisting}
-
-OpenMPI will installed to /usr/local
-
-EXTRACT FROM HPL.dat
-
-
-TODO: HOW TO COPY TO ALL NODES!
-
-
-%
-% CHAPTER
-%
-\chapter{Aerin Cluster Tools}
-
-\lstinputlisting[caption=picluster/tools/upgrade, numbers=left, backgroundcolor=\color{LightSkyBlue}]{picluster/tools/upgrade}
-\lstinputlisting[caption=picluster/tools/reboot, numbers=left, backgroundcolor=\color{LightSkyBlue}]{picluster/tools/reboot}
-\lstinputlisting[caption=picluster/tools/shutdown, numbers=left, backgroundcolor=\color{LightSkyBlue}]{picluster/tools/shutdown}
-\lstinputlisting[caption=picluster/tools/libblas-query, numbers=left, backgroundcolor=\color{LightSkyBlue}]{picluster/tools/libblas-query}
-\lstinputlisting[caption=picluster/tools/libblas-set, numbers=left, backgroundcolor=\color{LightSkyBlue}]{picluster/tools/libblas-set}
-
-
-%
-% CHAPTER
-%
-
-\chapter{Arm Performance Libraries}
-
-\textcolor{red}{This does not work, yet! HPL will compile and link to Arm Performance Libraries, but raises an illegal instruction error at runtime.}
-
-\textcolor{red}{At the time of writing, Arm Performance Libraries release 20.2.0 requires a minimum Instruction Set Architecture (ISA) of armv8.1-a. Unfortunately, the Raspberry Pi's Cortex-A72 ISA is armv8.0-a. An Arm representative has indicated on the Arm HPC Forum that the next release of the libraries will support the armv8.0-a ISA.}
-
-\textcolor{red}{This Chapter is included for future reference.}
-
-The Arm Performance Libraries website states:
-
-"Arm Performance Libraries provides optimised standard core math libraries for high-performance computing applications on Arm processors. This free version of the libraries provides optimised libraries for Arm® Neoverse™ N1-based Armv8 AArch64 implementations that are compatible with various versions of GCC. You do not require a license for this version of the libraries."
-
-To install Arm Performance Libraries, firstly downloaded Arm Performance Libraries 20.2.0 with GCC 9.3 for Ubuntu 16.04+ from the Arm website.
-
-Then follow these instructions.
-
-\lstset{style=type}
-\begin{lstlisting}
-$ ssh node1
-\end{lstlisting}
-
-Install the required \verb|environment_modules| package.
-
-\lstset{style=type}
-\begin{lstlisting}
-$ sudo apt install environment-modules
-\end{lstlisting}
-
-Then extract and install Arm Performance Libraries.
-
-The default installation directory is /opt/arm.
-
-\lstset{style=type}
-\begin{lstlisting}
-$ mkdir ~/picluster/armpl
-$ cd ~/picluster/armpl
-$ tar xvf arm-performance-libraries_20.2_Ubuntu-16.04_gcc-9.3.tar
-$ rm arm-performance-libraries_20.2_Ubuntu-16.04_gcc-9.3.tar
-$ sudo ./arm-performance-libraries_20.2_Ubuntu-16.04.sh
-\end{lstlisting}
-
-Copy the \verb|Make.picluster| configuration file.
-
-\lstset{style=type}
-\begin{lstlisting}
-$ cd ~/picluster/hpl/hpl-2.3
-$ cp Make.picluster Make.picluster-armpl
-\end{lstlisting}
-
-Make the following changes to \verb|Make.picluster-armpl|.
-
-\lstset{style=listing}
-\begin{lstlisting}[caption=Make.picluster-armpl, numbers=none]
-LAdir        = /opt/arm/armpl_20.2_gcc-9.3
-LAinc        =
-LAlib        = -L$(LAdir)/lib -larmpl -lgfortran -lamath -lm
-\end{lstlisting}
-
-Build HPL.
-
-\lstset{style=type}
-\begin{lstlisting}
-$ make arch=picluster-armpl
-\end{lstlisting}
-
-
-%
-% THE END
-%
-\end{document}
