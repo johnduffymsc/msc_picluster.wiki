@@ -1,8 +1,17 @@
 # Pi Cluster Tools
 
-Pi Cluster Tools is a small suite of `bash` scripts which make managing the Aerin Cluster easier and less error prone. Each tool loops over a list of cluster nodes and then invokes a remote action via `ssh`.
+Pi Cluster Tools is a small suite of `bash` scripts which make command line management of the Aerin Cluster easier and less prone to error. Each tool loops over a list of cluster nodes and then invokes a remote action via `ssh`.
 
 The tools are in the `picluster/tools` directory of the `picluster` repository and should be invoked from the command prompt of `node1`.
+
+Pi Cluster Tools consists of the following tools:
+
+- upgrade
+- shutdown
+- reboot
+- do
+- libblas-query
+- libblas-set
 
 Note: Pi Cluster Tools are not production quality.
 
@@ -74,6 +83,30 @@ for (( i=$NODES; i>0; i-- ))
 do
         echo "Rebooting node$i..."
         ssh node$i sudo shutdown -r now
+done
+```
+
+## Do Tool
+
+This is a general purpose tool which *does* something on `node1` to `node8`. The tool avoids the need for repetitive typing which is time consuming and prone to error.
+
+Note: The remote action to *do* is required to be in quotation marks.
+
+Sample usage:
+```console
+$ ~/picluster/tools/do "mkdir -p ~/picluster/hpl/hpl-2.3/bin/picluster" 
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+
+NODES=8
+
+for (( i=$NODES; i>0; i-- ))
+do
+        echo "Doing on node$i... $1"
+        ssh node$i $1
 done
 ```
 
@@ -158,28 +191,4 @@ node4... done
 node3... done
 node2... done
 node1... done
-```
-
-## BLAS Library Do Tool
-
-This is a general purpose tool which *does* something on `node1` to `node8`. The tool avoids the need for repetitive typing which is time consuming and error prone.
-
-Note: The remote action to *do* is required to be in quotation marks.
-
-Usage:
-```console
-$ ~/picluster/tools/do "mkdir -p ~/picluster/hpl/hpl-2.3/bin/picluster" 
-```
-
-Script:
-```bash
-#!/usr/bin/bash
-
-NODES=8
-
-for (( i=$NODES; i>0; i-- ))
-do
-        echo "Doing on node$i... $1"
-        ssh node$i $1
-done
 ```
