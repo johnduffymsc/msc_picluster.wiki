@@ -146,7 +146,7 @@ node3... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
 node2... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
 node1... /usr/lib/aarch64-linux-gnu/openblas-serial/libblas.so.3
 ```
-This sample output indicates that `openblas-serial` version of `libblas.so.3` is currently in use on each node.
+This sample output indicates that the `openblas-serial` version of `libblas.so.3` is currently in use on each on `node1` to `node8`.
 
 ## BLAS Library Set Tool
 
