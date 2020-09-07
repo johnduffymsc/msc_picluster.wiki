@@ -1,6 +1,6 @@
 # Running HPC Challenge (HPCC)
 
-HPCC is run in the same manner as HPL. An input file `hpccinf.txt` is created, which is of same format as `HPL.dat`, but may contain additional problem sizes and block sizes for the `PTRANS` benchmark.
+HPCC is run in the same manner as HPL. An input file `hpccinf.txt` is created, which is of same format as `HPL.dat`, but may contain additional problem and block sizes for the `PTRANS` benchmark.
 
 HPCC is run using a single-threaded serial BLAS library as follows, in this case using 2 nodes with 4 cores/slots:
 
@@ -12,7 +12,6 @@ HPCC is run using a multi-threaded OpenMP BLAS library as follows, again, in thi
 
 ```console
 $ mpirun --bind-to socket -host node1:1,node2:1 -np 2 -x OMP_NUM_THREADS=4 hpcc
-\end{lstlisting}
 ```
 
 The benchmark results are placed in an output file `hpccoutf.txt`.  
