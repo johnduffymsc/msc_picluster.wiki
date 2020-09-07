@@ -18,7 +18,7 @@ $ rm hpcg-3.1.tar
 $ cd hpcg-3.1
 ```
 
-## Serial HPCG
+## Single-Threaded Serial HPCG
 
 Create a `Make.picluster_serial` file for the serial build:
 
@@ -79,7 +79,7 @@ $ make
 
 This creates the serial version of the `xhpcg` executable and the `hpcg.dat` input file in the `build_serial/bin` directory.
 
-## OpenMP HPCG
+## Multi-Threaded OpenMP HPCG
 
 Create a `Make.picluster_openmp` file for the OpenMP build:
 
