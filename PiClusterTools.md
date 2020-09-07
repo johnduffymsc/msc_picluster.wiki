@@ -168,7 +168,7 @@ Note: The remote action to *do* is required to be in quotation marks.
 
 Usage:
 ```console
-$ ~/picluster/tools/do "echo hello" 
+$ ~/picluster/tools/do "mkdir -p ~/picluster/hpl/hpl-2.3/bin/picluster" 
 ```
 
 Script:
