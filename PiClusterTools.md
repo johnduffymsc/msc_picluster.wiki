@@ -2,7 +2,7 @@
 
 Pi Cluster Tools is a small suite of `bash` scripts which make command line management of the Aerin Cluster easier and less prone to error. Each tool loops over a list of cluster nodes and then invokes a remote action via `ssh`.
 
-The tools are in the `picluster/tools` directory of the `picluster` repository and should be invoked from the command prompt of `node1`.
+The tools are located in the `picluster/tools` directory of the `picluster` repository and should be invoked from the command prompt of `node1`.
 
 Pi Cluster Tools consists of the following tools:
 

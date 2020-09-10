@@ -8,5 +8,5 @@
 * [Running HPCC](RunningHPCC)
 * [Running HPCG](RunningHPCG)
 * [Ubuntu Kernel Build Procedure](UbuntuKernelBuildProcedure)
-* [Kernel Build With No Preemption Scheduler](KernelBuildWithNoPreemptionScheduler)
+* [Kernel Build With No Forced Preemption](KernelBuildWithNoForcedPreemption)
 * [Kernel Build With Jumbo Frames Support](KernelBuildWithJumboFramesSupport)
