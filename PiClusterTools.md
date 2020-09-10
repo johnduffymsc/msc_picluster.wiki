@@ -14,6 +14,7 @@ Pi Cluster Tools consists of the following tools:
 - libblas-set
 - interrupt-coalescing
 - receive-packet-steering
+- receive-flow-steering
 
 Note: Pi Cluster Tools are not production quality.
 
