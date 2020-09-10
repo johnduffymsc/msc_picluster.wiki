@@ -1,6 +1,6 @@
 # Pi Cluster Tools
 
-Pi Cluster Tools is a small suite of `bash` scripts which make command line management of the Aerin Cluster easier and less prone to error. Each tool loops over a list of cluster nodes and then invokes a remote action via `ssh`.
+Pi Cluster Tools is a suite of `bash` scripts which make command line management of the Aerin Cluster easier and less prone to error. Each tool loops over a list of cluster nodes and then invokes a remote action via `ssh`.
 
 The tools are located in the `picluster/tools` directory of the `picluster` repository and should be invoked from the command prompt of `node1`.
 
@@ -13,6 +13,7 @@ Pi Cluster Tools consists of the following tools:
 - libblas-query
 - libblas-set
 - interrupt-coalescing
+- receive-packet-steering
 
 Note: Pi Cluster Tools are not production quality.
 
@@ -196,7 +197,7 @@ node1... done
 
 ## Interrupt Coalescing Tool
 
-This tool shows the current `Adaptive RX` interrupt coalescing state, or turns it `on` or `off`, as specified by the single parameter. 
+This tool shows the current `Adaptive RX` interrupt coalescing state, or turns it `on` or `off`, as specified by the single parameter for `node1` to `node8`. 
 
 Usage:
 ```console
@@ -271,4 +272,91 @@ node4... Adaptive RX: on  TX: off
 node3... Adaptive RX: on  TX: off
 node2... Adaptive RX: on  TX: off
 node1... Adaptive RX: on  TX: off
+```
+
+## Receive Packet Steering Tool
+
+This tool shows the current Receive Packet Steering (RPS) state of receive queue `rx-0` on `node1` to `node8`, or turns RPS `on` or `off`, as specified by the single parameter. 
+
+The RPS state is indicated as a *bit field* where each bit indicates a processor core. For example:
+
+- `0001` interrupts to be routed to core #1
+- `0010` interrupts to be routed to core #2
+- `0100` interrupts to be routed to core #3
+- `1000` interrupts to be routed to core #4
+- `1111` interrupts to be routed to all 4 cores
+
+This tool shows and sets the RPS state as either `0` (off) or `f` (on for all 4 cores), where `f` is the hexadecimal representation of `1111`. 
+ 
+Usage:
+```console
+$ ~/picluster/tools/receive-packet-steering {show|on|off}
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+  
+NODES=8
+
+if [ -z $1 ] || ([ $1 != "show" ] && [ $1 != "on" ] && [ $1 != "off" ])
+then
+        echo "Usage: receive-packet-steering {show|on|off}"
+        exit
+fi
+
+
+for (( i=$NODES; i>0; i-- ))
+do
+        case $1 in
+                "show")
+                        printf "node$i... "
+                        ssh node$i cat /sys/class/net/eth0/queues/rx-0/rps_cpus
+                        ;;
+                "on")
+                        printf "node$i... "
+                        ssh node$i 'echo f | sudo tee /sys/class/net/eth0/queues/rx-0/rps_cpus'
+                        ;;
+                "off")
+                        printf "node$i... "
+                        ssh node$i 'echo 0 | sudo tee /sys/class/net/eth0/queues/rx-0/rps_cpus'
+                        ;;
+        esac
+done
+```
+
+Sample usage:
+
+```console
+$ ~/picluster/tools/receive-packet-steering show
+node8... 0
+node7... 0
+node6... 0
+node5... 0
+node4... 0
+node3... 0
+node2... 0
+node1... 0
+```
+```console
+$ ~/picluster/tools/receive-packet-steering on
+node8... f
+node7... f
+node6... f
+node5... f
+node4... f
+node3... f
+node2... f
+node1... f
+```
+```console
+$ ~/picluster/tools/receive-packet-steering off
+node8... 0
+node7... 0
+node6... 0
+node5... 0
+node4... 0
+node3... 0
+node2... 0
+node1... 0
 ```
