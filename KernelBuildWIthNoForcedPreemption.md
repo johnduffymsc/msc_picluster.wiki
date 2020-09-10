@@ -10,15 +10,15 @@ This is discussed in more detail in Chapter 2 of the project dissertation.
 
 The model is selected when the kernel is compiled by selecting one of the following kernel configuration parameters: 
 
-- CONFIG_PREEMPT
-- CONFIG_PREEMPT_VOLUNTARY
-- CONFIG_PREEMPT_NONE
+- `CONFIG_PREEMPT`
+- `CONFIG_PREEMPT_VOLUNTARY`
+- `CONFIG_PREEMPT_NONE`
 
 For example, to select the No Forced Preemption model the parameters would be set as follows:
 
-- CONFIG_PREEMPT is not set
-- CONFIG_PREEMPT_VOLUNTARY is not set
-- CONFIG_PREEMPT_NONE = y
+- `CONFIG_PREEMPT is not set`
+- `CONFIG_PREEMPT_VOLUNTARY is not set`
+- `CONFIG_PREEMPT_NONE = y`
 
 For scientific computing workloads the No Forced Preemption model should be used.
 
