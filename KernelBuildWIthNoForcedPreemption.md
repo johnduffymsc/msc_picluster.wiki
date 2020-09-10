@@ -1,6 +1,6 @@
 # Kernel Build With No Forced Preemption
 
-The kernel has 3 preemption models:
+The Linux kernel has 3 preemption models:
 
 - Preemptive
 - Voluntary Preemption
