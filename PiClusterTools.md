@@ -276,7 +276,13 @@ node1... Adaptive RX: on  TX: off
 
 ## Receive Packet Steering Tool
 
-This tool shows the current Receive Packet Steering (RPS) state of receive queue `rx-0` on `node1` to `node8`, or turns RPS `on` or `off`, as specified by the single parameter. 
+This tool shows the current Receive Packet Steering (RPS) state of receive queue `rx-0` on `node1` to `node8`, or turns RPS `on` or `off`, as specified by the single parameter.
+
+The RPS state of receive queue `rx-0` is the value of:
+
+```console
+/sys/class/net/eth0/queues/rx-0/rps_cpus
+```
 
 The RPS state is indicated as a *bit field* where each bit indicates a processor core. For example:
 
@@ -359,4 +365,100 @@ node4... 0
 node3... 0
 node2... 0
 node1... 0
+```
+
+## Receive Flow Steering Tool
+
+This tool shows the current Receive Flow Steering (RFS) state of receive queue `rx-0` on `node1` to `node8`, or turns RFS `on` or `off`, as specified by the single parameter. 
+
+The RFS state of receive queue `rx-0` is the values of:
+
+```console
+/proc/sys/net/core/rps_sock_flow_entries
+```
+and
+```console
+/sys/class/net/eth0/queues/rx-0/rps_flow_cnt
+```
+
+The Linux Kernel document *Scaling in the Linux Network Stack* suggests a value of `32768` for both.
+
+Usage:
+```console
+$ ~/picluster/tools/receive-flow-steering {show|on|off}
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+  
+NODES=8
+
+if [ -z $1 ] || ([ $1 != "show" ] && [ $1 != "on" ] && [ $1 != "off" ])
+then
+        echo "Usage: receive-flow-steering {show|on|off}"
+        exit
+fi
+
+
+ENTRIES=32768
+
+for (( i=$NODES; i>0; i-- ))
+do
+        case $1 in
+                "show")
+                        printf "node$i... "
+                        ssh node$i cat /proc/sys/net/core/rps_sock_flow_entries | tr -d '\n'
+                        printf " "
+                        ssh node$i cat /sys/class/net/eth0/queues/rx-0/rps_flow_cnt
+                        ;;
+                "on")
+                        printf "node$i... "
+                        ssh node$i "echo $ENTRIES | sudo tee /proc/sys/net/core/rps_sock_flow_entries" | tr -d '\n'
+                        printf " "
+                        ssh node$i "echo $ENTRIES | sudo tee /sys/class/net/eth0/queues/rx-0/rps_flow_cnt"
+                        ;;
+                "off")
+                        printf "node$i... "
+                        ssh node$i "echo 0 | sudo tee /proc/sys/net/core/rps_sock_flow_entries" | tr -d '\n'
+                        printf " "
+                        ssh node$i "echo 0 | sudo tee /sys/class/net/eth0/queues/rx-0/rps_flow_cnt"
+                        ;;
+        esac
+done
+```
+
+Sample usage:
+```console
+$ ~/picluster/tools/receive-flow-steering show
+node8... 0 0
+node7... 0 0
+node6... 0 0
+node5... 0 0
+node4... 0 0
+node3... 0 0
+node2... 0 0
+node1... 0 0
+```
+```console
+$ ~/picluster/tools/receive-flow-steering on
+node8... 32768 32768
+node7... 32768 32768
+node6... 32768 32768
+node5... 32768 32768
+node4... 32768 32768
+node3... 32768 32768
+node2... 32768 32768
+node1... 32768 32768
+```
+```console
+$ ~/picluster/tools/receive-flow-steering off
+node8... 0 0
+node7... 0 0
+node6... 0 0
+node5... 0 0
+node4... 0 0
+node3... 0 0
+node2... 0 0
+node1... 0 0
 ```
