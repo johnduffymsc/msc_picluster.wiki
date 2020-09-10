@@ -196,7 +196,7 @@ node1... done
 
 ## Interrupt Coalescing Tool
 
-This tool shows the current `RX Adaptive` interrupt coalescing state, or turns it `on` or `off`, as specified by the single parameter. 
+This tool shows the current `Adaptive RX` interrupt coalescing state, or turns it `on` or `off`, as specified by the single parameter. 
 
 Usage:
 ```console
