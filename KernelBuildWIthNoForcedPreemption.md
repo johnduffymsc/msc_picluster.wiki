@@ -20,8 +20,6 @@ For example, to select the No Forced Preemption model the parameters would be se
 - CONFIG_PREEMPT_VOLUNTARY is not set
 - CONFIG_PREEMPT_NONE = y
 
-To change the preemption model requires the kernel to be recompiled.
-
 For scientific computing workloads the No Forced Preemption model should be used.
 
 To recompile the kernel with No Forced Preemption, and build the `.deb` packages necessary to install the new kernel, follow the procedure detailed in the *Ubuntu Kernel Build Procedure* wiki page. At the kernel configuration step, start the kernel configuration tool as follows:
