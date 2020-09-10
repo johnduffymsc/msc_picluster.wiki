@@ -12,6 +12,7 @@ Pi Cluster Tools consists of the following tools:
 - do
 - libblas-query
 - libblas-set
+- interrupt-coalescing
 
 Note: Pi Cluster Tools are not production quality.
 
@@ -191,4 +192,83 @@ node4... done
 node3... done
 node2... done
 node1... done
+```
+
+## Interrupt Coalescing Tool
+
+This tool shows the current `RX Adaptive` interrupt coalescing state, or turns it `on` or `off`, as specified by the single parameter. 
+
+Usage:
+```console
+$ ~/picluster/tools/interrupt-coalescing {show|on|off}
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+  
+NODES=8
+
+if [ -z $1 ] || ([ $1 != "show" ] && [ $1 != "on" ] && [ $1 != "off" ])
+then
+        echo "Usage: interrupt-coalescing {show|on|off}"
+        exit
+fi
+
+
+for (( i=$NODES; i>0; i-- ))
+do
+        case $1 in
+                "show")
+                        printf "node$i... "
+                        ssh node$i sudo ethtool --show-coalesce eth0 | grep "Adaptive"
+                        ;;
+                "on")
+                        printf "node$i... "
+                        ssh node$i sudo ethtool --coalesce eth0 adaptive-rx on
+                        printf "done\n"
+                        ;;
+                "off")
+                        printf "node$i... "
+                        ssh node$i sudo ethtool --coalesce eth0 adaptive-rx off
+                        printf "done\n"
+                        ;;
+        esac
+done
+```
+
+Sample usage:
+
+```console
+$ ~/picluster/tools/interrupt-coalescing show
+node8... Adaptive RX: off  TX: off
+node7... Adaptive RX: off  TX: off
+node6... Adaptive RX: off  TX: off
+node5... Adaptive RX: off  TX: off
+node4... Adaptive RX: off  TX: off
+node3... Adaptive RX: off  TX: off
+node2... Adaptive RX: off  TX: off
+node1... Adaptive RX: off  TX: off
+```
+```console
+$ ~/picluster/tools/interrupt-coalescing on
+node8... done
+node7... done
+node6... done
+node5... done
+node4... done
+node3... done
+node2... done
+node1... done
+```
+```console
+$ ~/picluster/tools/interrupt-coalescing show
+node8... Adaptive RX: on  TX: off
+node7... Adaptive RX: on  TX: off
+node6... Adaptive RX: on  TX: off
+node5... Adaptive RX: on  TX: off
+node4... Adaptive RX: on  TX: off
+node3... Adaptive RX: on  TX: off
+node2... Adaptive RX: on  TX: off
+node1... Adaptive RX: on  TX: off
 ```
