@@ -2,7 +2,7 @@
 
 The kernel has 3 preemption models:
 
-- Preemtive
+- Preemptive
 - Voluntary Preemption
 - No Forced Preemption
 
