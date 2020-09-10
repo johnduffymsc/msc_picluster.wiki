@@ -51,9 +51,9 @@ $ sudo chmod a+x debian/scripts/*
 $ sudo chmod a+x debian/scripts/misc/*
 ```
 
-At this point, any changes are made to the source code, as required.
+**At this point any changes are made to the kernel source code or kernel configuration.**
 
-The kernel configuration utility is used as follows:
+The kernel configuration is amended using the kernel configuration utility as follows:
 
 ```
 $ sudo apt install libncurses-dev
@@ -61,14 +61,14 @@ $ sudo LANG=C fakeroot debian/rules clean
 $ sudo LANG=C fakeroot debian/rules editconfigs
 ```
 
-The new kernel is given an identifier reflecting the change. To do this, the kernel version number is appended with a unique identifier by editing `debian.raspi/changelog`:
+The amended kernel should be given an identifier reflecting any changes. To do this, the kernel version number is appended with a unique identifier by editing `debian.raspi/changelog`:
 
 ```
 $ cd debian.raspi
 $ sudo cp changelog changelog.original
 ```
 
-In this example, the kernel version is appended with `+np+jf` to indicate that a *no-preemption* kernel scheduler is used, and *Jumbo Frame* support is included:
+For example, the kernel version is appended with `+np+jf` to indicate that a *no-preemption* kernel scheduler is used, and *Jumbo Frame* support is included:
 
 ```
 linux-raspi (5.4.0-1015.15+np+jf) focal; urgency=medium
@@ -87,7 +87,9 @@ $ sudo LANG=C fakeroot debian/rules clean
 $ sudo LANG=C fakeroot debian/rules binary-arch
 ```
 
-Install the new kernel:
+This will build the new kernel `.deb` packages in the source code parent directory. 
+
+To install the new kernel:
 
 ```
 $ cd ..
@@ -95,7 +97,7 @@ $ sudo dpkg -i linux*+np+jf*.deb
 $ sudo shutdown -r now
 ```
 
-After each kernel build it is necessary to delete the `linux-libc-dev` directory:
+This is a fix for the build system. After each kernel build it is necessary to delete the `linux-libc-dev` directory:
 
 ```
 $ cd linux-raspi-5.4.0/debian
