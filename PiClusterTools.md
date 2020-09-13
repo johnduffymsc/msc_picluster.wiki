@@ -12,6 +12,7 @@ Pi Cluster Tools consists of the following tools:
 - do
 - libblas-query
 - libblas-set
+- linpack-profiler
 - interrupt-coalescing
 - receive-packet-steering
 - receive-flow-steering
@@ -195,6 +196,101 @@ node3... done
 node2... done
 node1... done
 ```
+
+## Linpack Profiler Tool
+
+High Performance Linpack (HPL) achieves optimum performance when utilising the maximum amount of available memory, 80% in the case of the Aerin Cluster. But these benchmarks can take a considerable amount of time to run. Because of this it is difficult to determine optimum HPL paramters whenever the configuration/setup of the cluster changes. For example, when the Linux kernel is recompiled.
+
+To address this problem, this tool runs an HPL benchmark for all values of `NB` between 32 and 256 using only 20% of memory. From the results of these benchmarks, which run relatively quickly, it is possible to determine the optimum values for `N`, `NB`, `P` and `Q` for benchmark runs using 80% of memory.
+
+This script populates a `HPL.dat` file, from a template within the script, with all possible combinations of `N`, `NB`, `P` and `Q`, and then executes `mpirun ... xhpl` with the appropriate options. The resulting `HPL.out` file is renamed accordingly to reflect the parameters the `N`, `NB`, `P` and `Q` used, e.g. `HPL.out.8_node_12896_248_1_32.blis-serial`. These files can then be searched, using `grep` for example, to determine the highest performance benchmark run and extract the corresponding HPL parameters.
+
+Note: At the moment this tool is specific to the Aerin Cluster, the number of nodes and amount of memory are hard coded into the tool. It would be relatively straight forward to generalise the tool with additional command line parameters.
+
+Usage:
+```console
+$ ~/picluster/tools/linpack-profiler {openblas-serial|operblas-openmp|blis-serial|blis-openmp}
+```
+
+Script:
+```bash
+#!/usr/bin/bash
+
+if [ -z $1 ] || ([ $1 != "openblas-serial" ] && [ $1 != "blis-serial" ] && [ $1 != "openblas-openmp" ] && [ $1 != "blis-openmp" ])
+then
+        echo "Usage: linpack-profiler {openblas-serial|blis-serial|openblas-openmp|blis-openmp}"
+        exit
+fi
+
+HPL_DAT=$(cat <<'END'
+HPLinpack benchmark input file
+Innovative Computing Laboratory, University of Tennessee
+HPL.out      output file name (if any)
+0            device out (6=stdout,7=stderr,file)
+1            # of problems sizes (N)
+%d           Ns
+1            # of NBs
+%d           NBs
+0            PMAP process mapping (0=Row-,1=Column-major)
+1            # of process grids (P x Q)
+%d           Ps
+%d           Qs
+16.0         threshold
+1            # of panel fact
+1            PFACTs (0=left, 1=Crout, 2=Right)
+2            # of recursive stopping criterium
+4 8          NBMINs (>= 1)
+1            # of panels in recursion
+2            NDIVs
+1            # of recursive panel fact.
+2            RFACTs (0=left, 1=Crout, 2=Right)
+2            # of broadcast
+1 3          BCASTs (0=1rg,1=1rM,2=2rg,3=2rM,4=Lng,5=LnM)
+2            # of lookahead depth
+0 1          DEPTHs (>=0)
+2            SWAP (0=bin-exch,1=long,2=mix)
+%d           swapping threshold
+0            L1 in (0=transposed,1=no-transposed) form
+0            U  in (0=transposed,1=no-transposed) form
+1            Equilibration (0=no,1=yes)
+8            memory alignment in double (> 0)
+END
+)
+
+~/picluster/tools/libblas-set $1
+
+MEMORY_PERCENT=0.20
+
+for NB in `seq 32 8 256`
+do
+        N=$(echo "(($MEMORY_PERCENT*sqrt(8*4*1024^3/8))/$NB)*$NB" | bc)
+
+        if [ $1 == "openblas-serial" ] || [ $1 == "blis-serial" ]
+        then
+                for P in 1 2 4
+                do
+                        Q=$(echo "32/$P" | bc)
+                        printf "$HPL_DAT" $N $NB $P $Q $NB > HPL.dat
+                        mpirun --bind-to core -host node1:4,node2:4,node3:4,node4:4,node5:4,node6:4,node7:4,node8:4 -np 32 ~/picluster/hpl/hpl-2.3/bin/picluster/xhpl
+                        mv HPL.out HPL.out.8_node\_$N\_$NB\_$P\_$Q.$1
+                done
+        fi
+
+        if [ $1 == "openblas-openmp" ] || [ $1 == "blis-openmp" ]
+        then
+                for P in 1 2
+                do
+                        Q=$(echo "8/$P" | bc)
+                        printf "$HPL_DAT" $N $NB $P $Q $NB > HPL.dat
+                        mpirun --bind-to socket -host node1:1,node2:1,node3:1,node4:1,node5:1,node6:1,node7:1,node8:1 -np 8 -x OMP_NUM_THREADS=4 ~/picluster/hpl/hpl-2.3/bin/picluster/xhpl
+                        mv HPL.out HPL.out.8_node\_$N\_$NB\_$P\_$Q.$1
+                done
+        fi
+
+        chmod 444 HPL.out.*
+done
+```
+
 
 ## Interrupt Coalescing Tool
 
