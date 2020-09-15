@@ -1,6 +1,7 @@
 * [Home](Home)
 * [Building The Aerin Cluster](BuildingTheAerinCluster)
 * [Pi Cluster Tools](PiClusterTools)
+* [Installing Arm Performance Libraries](InstallingArmPerformanceLibraries)
 * [Installing HPL](InstallingHPL)
 * [Installing HPCC](InstallingHPCC)
 * [Installing HPCG](InstallingHPCG)
