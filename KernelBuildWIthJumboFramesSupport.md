@@ -99,7 +99,7 @@ And continue with the *Ubuntu Kernel Build Procedure* wiki page.
 
 ## Testing the New Kernel with 9000 Byte MTU
 
-Having built the new kernel, we can view the `MTU` of network interface `eth0` using the `ip` command:
+Having built the new kernel, the `MTU` of network interface `eth0` can be viewed using the `ip` command:
 
 ```console
 $ ip link show eth0 | grep mtu
@@ -108,7 +108,7 @@ $ ip link show eth0 | grep mtu
 
 As indicated, the `MTU` is 9000 bytes.
 
-And as before, we can test the ability to send packets without fragmentation using the `ping` command, with `-s` option to specify the packet size, and the `-M do` option to prevent packet fragmentation:
+And as before, the `ping` command, with the `-s` option to specify the packet size and the `-M do` option to prevent packet fragmentation, can be used to determine the maximum packet size without fragmentation:
 
  ```console
 $ ping -c 1 -s 9000 -M do node2
@@ -116,7 +116,7 @@ PING node2 (192.168.0.2) 9000(9028) bytes of data.
 ping: local error: message too long, mtu=9000
 ```
 
-As previously, a packet size equal to the `MTU` is too large. Reducing the packet size by 28 bytes, as before, now indicates that the increased `mtu` is now working.
+As previously, a packet size equal to the `MTU` is too large. Reducing the packet size by 28 bytes, as before, now indicates that the increased `MTU` is now working.
 
 ```console
 $ ping -c 1 -s 8972 -M do node2
