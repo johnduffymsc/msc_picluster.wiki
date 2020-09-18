@@ -5,7 +5,7 @@ This procedure is derived from the Ubuntu Wiki BuildYourOwnKernel document.
 Create a kernel build directory with the correct directory permissions to prevent source download warnings. 
 
 ```
-$ ssh node1
+$ ssh node9
 $ mkdir -p ~/picluster/build/kernel
 $ sudo chown _apt:root ~/picluster/build/kernel
 $ cd ~/picluster/build/kernel
